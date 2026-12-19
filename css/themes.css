@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Темы: Air (светлая), Midnight OLED (тёмная), 5 акцентов.
+   Переключение: <body data-theme="air|midnight" data-accent="blue|...">
+   ========================================================================== */
+
+/* ---------- Светлая «Air» (базовая) ---------- */
+:root,
+[data-theme="air"] {
+  color-scheme: light;
+  --bg: #eef2f7;
+  --bg-chat: #dfe7f1;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, .72);
+  --surface-raised: #ffffff;
+  --surface-hover: rgba(15, 23, 42, .05);
+  --surface-active: rgba(15, 23, 42, .09);
+  --border: rgba(15, 23, 42, .08);
+  --border-strong: rgba(15, 23, 42, .14);
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #94a3b8;
+  --bubble-in: #ffffff;
+  --bubble-out: var(--accent-soft-strong);
+  --bubble-out-text: #0f172a;
+  --danger: #e5484d;
+  --success: #30a46c;
+  --skeleton-a: rgba(15, 23, 42, .06);
+  --skeleton-b: rgba(15, 23, 42, .12);
+}
+
+/* ---------- Тёмная «Midnight OLED» ---------- */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-chat: #05070b;
+  --surface: #0b0d12;
+  --surface-glass: rgba(18, 20, 28, .66);
+  --surface-raised: #13161e;
+  --surface-hover: rgba(255, 255, 255, .05);
+  --surface-active: rgba(255, 255, 255, .09);
+  --border: rgba(255, 255, 255, .07);
+  --border-strong: rgba(255, 255, 255, .14);
+  --text: #f1f5f9;
+  --text-2: #a0aab8;
+  --text-3: #5b6474;
+  --bubble-in: #161a24;
+  --bubble-out: var(--accent-soft-strong);
+  --bubble-out-text: #f8fafc;
+  --danger: #ff6369;
+  --success: #3ddc97;
+  --skeleton-a: rgba(255, 255, 255, .04);
+  --skeleton-b: rgba(255, 255, 255, .10);
+  --shadow-2: 0 6px 24px rgba(0, 0, 0, .55);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, .7);
+}
+
+/* ---------- Акценты (меняют только акцентную пару) ---------- */
+:root,
+[data-accent="blue"] {
+  --accent: #3390ec;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(51, 144, 236, .14);
+  --accent-soft-strong: rgba(51, 144, 236, .22);
+}
+[data-accent="violet"] {
+  --accent: #8e6cf0;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(142, 108, 240, .14);
+  --accent-soft-strong: rgba(142, 108, 240, .22);
+}
+[data-accent="green"] {
+  --accent: #30a46c;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(48, 164, 108, .14);
+  --accent-soft-strong: rgba(48, 164, 108, .22);
+}
+[data-accent="orange"] {
+  --accent: #f08a24;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(240, 138, 36, .15);
+  --accent-soft-strong: rgba(240, 138, 36, .24);
+}
+[data-accent="pink"] {
+  --accent: #e5508a;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(229, 80, 138, .14);
+  --accent-soft-strong: rgba(229, 80, 138, .22);
+}
+
+/* ---------- Экономия батареи: сплошные поверхности вместо blur ---------- */
+[data-saver="on"] {
+  --surface-glass: var(--surface);
+  --blur-glass: 0px;
+}
+
+/* ---------- Обои чата (SVG-паттерн через CSS-градиент, без картинок) ---------- */
+[data-wallpaper="gradient"] .chat-canvas {
+  background:
+    radial-gradient(circle at 20% 15%, var(--accent-soft-strong), transparent 55%),
+    radial-gradient(circle at 85% 85%, var(--accent-soft), transparent 50%),
+    var(--bg-chat);
+}

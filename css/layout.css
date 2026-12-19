@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Layout: мобильный (по умолчанию) и ПК (от 768px)
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Корневой грид. По умолчанию — одна колонка (мобильный). */
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  height: 100%;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--kb-inset));
+}
+
+/* Левая рельса навигации — только ПК */
+.rail { display: none; }
+
+.sidebar,
+.stage,
+.info-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+/* Мобильный: одно активное представление на экране.
+   Список виден на вкладке «Чаты», пока чат не открыт.
+   Основная область видна на остальных вкладках и при открытом чате. */
+.stage { display: none; }
+body:not([data-screen="chats"]) .sidebar,
+body[data-chat="open"] .sidebar { display: none; }
+body:not([data-screen="chats"]) .stage,
+body[data-chat="open"] .stage { display: flex; }
+.info-pane { display: none; }
+
+.stage { position: relative; }
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--bg-chat);
+}
+.panel.is-active { display: flex; animation: panel-in var(--dur-base) var(--ease-out); }
+.btn[hidden],
+.panel[hidden] { display: none; }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Нижняя навигация — мобильная */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-nav);
+  height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface-glass);
+  border-top: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+          backdrop-filter: blur(var(--blur-glass));
+}
+
+/* Пока клавиатура открыта, нижнюю панель прячем */
+body[data-keyboard="open"] .bottom-nav { display: none; }
+
+/* ---------- ПК: от 768px ---------- */
+@media (min-width: 768px) {
+  .app {
+    grid-template-columns: var(--rail-w) var(--sidebar-w) 1fr;
+    padding-bottom: var(--safe-bottom);
+  }
+
+  body[data-info="open"] .app {
+    grid-template-columns: var(--rail-w) var(--sidebar-w) 1fr var(--info-w);
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4) 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar {
+    display: flex;
+    border-right: 1px solid var(--border);
+  }
+
+  .stage { display: flex; }
+  body:not([data-screen="chats"]) .sidebar,
+  body[data-chat="open"] .sidebar { display: flex; }
+
+  .info-pane { display: flex; border-left: 1px solid var(--border); }
+  body[data-info="open"] .info-pane { display: flex; }
+
+  .bottom-nav { display: none; }
+}

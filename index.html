@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="air" data-accent="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef2f7">
+  <title>DonorGram 2.0</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-screen="chats" data-chat="closed" data-auth="unknown" data-theme="air" data-accent="blue" data-wallpaper="gradient" data-saver="off" data-info="closed" data-keyboard="closed">
+
+  <!-- Экран входа и регистрации (показывается, если пользователь не вошёл) -->
+  <section id="authScreen" class="auth" hidden aria-labelledby="authTitle">
+    <div class="auth__card">
+      <h1 id="authTitle" class="auth__title">DonorGram</h1>
+      <div class="segmented" role="tablist" aria-label="Вход или регистрация">
+        <button type="button" role="tab" data-auth-mode="login" aria-selected="true">Вход</button>
+        <button type="button" role="tab" data-auth-mode="register" aria-selected="false">Регистрация</button>
+      </div>
+      <form id="authForm" novalidate autocomplete="on">
+        <label class="field">
+          <span>Ник</span>
+          <input name="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="например, donor_01">
+        </label>
+        <label class="field" id="displayNameField" hidden>
+          <span>Имя</span>
+          <input name="displayName" maxlength="64" autocomplete="name" placeholder="Как вас показывать">
+        </label>
+        <label class="field">
+          <span>Пароль</span>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="не короче 6 символов">
+        </label>
+        <p id="authError" class="auth__error" role="alert"></p>
+        <button class="btn btn--primary auth__submit" type="submit">Войти</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app">
+
+    <!-- Рельса навигации (ПК от 768px) -->
+    <nav class="rail" aria-label="Основная навигация">
+      <div id="railNav" class="rail__nav"></div>
+    </nav>
+
+    <!-- Список чатов -->
+    <section class="sidebar" aria-label="Список чатов">
+      <header class="header">
+        <h1 class="header__title">DonorGram</h1>
+        <button type="button" class="btn btn--icon" data-action="toggle-theme" aria-label="Сменить тему">🌓</button>
+      </header>
+
+      <label class="search">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="searchInput" placeholder="Поиск людей по нику" autocomplete="off" aria-label="Поиск людей по нику">
+      </label>
+
+      <div id="folders" class="folders" role="tablist" aria-label="Папки"></div>
+
+      <ul id="chatList" class="chat-list" aria-live="polite"></ul>
+    </section>
+
+    <!-- Основная область: чат / карта / DonAI / профиль -->
+    <main class="stage" aria-label="Содержимое">
+      <header class="header">
+        <button type="button" id="backBtn" class="btn btn--icon" data-action="close-chat" aria-label="Назад к списку" hidden>‹</button>
+        <div class="header__titles">
+          <h2 id="stageTitle" class="header__title">Чаты</h2>
+          <p id="chatSubtitle" class="header__sub" hidden></p>
+        </div>
+        <button type="button" id="threadSearchBtn" class="btn btn--icon" aria-label="Поиск в переписке">⌕</button>
+        <button type="button" class="btn btn--icon" data-action="toggle-info" aria-label="Панель информации">ⓘ</button>
+      </header>
+
+      <section class="panel" data-panel="chats">
+        <div class="chat-empty empty">
+          <div class="empty__icon">💬</div>
+          <p id="chatPlaceholder" class="empty__text">Выберите чат</p>
+        </div>
+
+        <div class="thread">
+          <div id="threadSearchBar" class="thread__search" hidden>
+            <input id="threadSearchInput" type="search" placeholder="Поиск в переписке" aria-label="Поиск в переписке" autocomplete="off">
+            <button type="button" id="threadSearchClose" class="btn btn--icon" aria-label="Закрыть поиск">✕</button>
+          </div>
+
+          <button type="button" id="pinnedBar" class="pinned-bar" hidden>
+            <span class="pinned-bar__label">📌 Закреплено</span>
+            <span id="pinnedText" class="pinned-bar__text"></span>
+          </button>
+
+          <div id="threadList" class="chat-canvas thread__list" aria-live="polite"></div>
+
+          <div id="selectBar" class="select-bar" hidden>
+            <button type="button" id="selectCancel" class="btn">Отмена</button>
+            <span id="selectCount"></span>
+            <button type="button" id="selectForward" class="btn">Переслать</button>
+            <button type="button" id="selectDelete" class="btn btn--danger">Удалить</button>
+          </div>
+
+          <div id="replyBar" class="composer-bar" hidden>
+            <div class="composer-bar__body">
+              <span id="replyLabel" class="composer-bar__label"></span>
+              <span id="replyText" class="composer-bar__text"></span>
+            </div>
+            <button type="button" id="replyCancel" class="btn btn--icon" aria-label="Отменить ответ">✕</button>
+          </div>
+
+          <div id="editBar" class="composer-bar" hidden>
+            <div class="composer-bar__body">
+              <span class="composer-bar__label">Редактирование</span>
+            </div>
+            <button type="button" id="editCancel" class="btn btn--icon" aria-label="Отменить редактирование">✕</button>
+          </div>
+
+          <div id="attachBar" class="composer-bar" hidden>
+            <div class="composer-bar__body">
+              <span class="composer-bar__label">Вложения</span>
+              <span id="attachText" class="composer-bar__text"></span>
+            </div>
+            <button type="button" id="attachCancel" class="btn btn--icon" aria-label="Убрать вложения">✕</button>
+          </div>
+
+          <div id="recordBar" class="record-bar" hidden>
+            <button type="button" id="recordCancelBtn" class="btn">Отмена</button>
+            <span id="recordTime" class="record-bar__time">0:00</span>
+            <svg id="recordWave" class="record-bar__wave" aria-hidden="true"></svg>
+            <span id="recordHint" class="record-bar__hint"></span>
+            <button type="button" id="recordSendBtn" class="btn btn--primary btn--icon" aria-label="Отправить голосовое" hidden>➤</button>
+          </div>
+
+          <div class="composer">
+            <button type="button" id="composerAttach" class="btn btn--icon" aria-label="Прикрепить фото или видео">📎</button>
+            <input id="composerFile" type="file" accept="image/*,video/*" multiple hidden>
+            <textarea id="composerInput" class="composer__input" rows="1" placeholder="Сообщение" aria-label="Сообщение"></textarea>
+            <button type="button" id="composerSend" class="btn composer__send" data-mode="mic" aria-label="Удерживайте, чтобы записать голосовое">🎤</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="map" hidden>
+        <div class="panel__body">
+          <div class="card">
+            <p class="empty__title">Карта друзей</p>
+            <p class="empty__text">Появится на этапе 5: Leaflet, приватность и режим «Невидимка».</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="donai" hidden>
+        <div class="panel__body">
+          <div class="card">
+            <p class="empty__title">DonAI</p>
+            <p class="empty__text">Ассистент подключится на этапе 5: Markdown, стриминг и команды.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="profile" hidden>
+        <div class="panel__body">
+          <div class="card">
+            <div class="profile-head">
+              <div id="profileAvatar" class="avatar"></div>
+              <div>
+                <p id="profileName" class="profile__name"></p>
+                <p id="profileUsername" class="profile__handle"></p>
+              </div>
+            </div>
+            <p id="profileBio" class="profile__bio"></p>
+            <div class="profile-actions">
+              <button type="button" class="btn btn--danger" data-action="logout">Выйти</button>
+            </div>
+
+            <p class="section-title">Акцент</p>
+            <div class="swatch-row">
+              <button type="button" class="swatch" data-action="set-accent" data-accent="blue" aria-label="Синий" aria-pressed="true"></button>
+              <button type="button" class="swatch" data-action="set-accent" data-accent="violet" aria-label="Фиолетовый" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-action="set-accent" data-accent="green" aria-label="Зелёный" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-action="set-accent" data-accent="orange" aria-label="Оранжевый" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-action="set-accent" data-accent="pink" aria-label="Розовый" aria-pressed="false"></button>
+            </div>
+
+            <p class="section-title">Экономия батареи</p>
+            <button type="button" class="btn" data-action="toggle-saver">Выключить blur</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Правая панель инфо (ПК) -->
+    <aside class="info-pane" aria-label="Информация">
+      <header class="header">
+        <h2 class="header__title">Информация</h2>
+        <button type="button" class="btn btn--icon" data-action="toggle-info" aria-label="Закрыть">✕</button>
+      </header>
+      <div class="panel__body">
+        <p class="empty__text">Здесь будут данные о чате или профиле.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Нижняя навигация (мобильный) -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Нижняя навигация"></nav>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
